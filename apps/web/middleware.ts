@@ -4,7 +4,6 @@ import type { NextRequest } from "next/server";
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Always allow API routes and media handlers to execute freely
   if (pathname.startsWith("/api/")) {
     return NextResponse.next();
   }

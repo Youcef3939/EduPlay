@@ -1,11 +1,127 @@
-# EduPlay
-interactive learning app that helps students understand lessons through text, images, audio, video, and quizzes, with results shown at the end
+<div align="center">
+  <img src="apps/web/public/logo.svg" alt="EduPlay Logo" width="96" height="96" />
+  <h1>EduPlay</h1>
+  <p>
+    <strong>An interactive learning web application that helps students master lessons through structured text, visual diagrams, embedded videos, an in-lesson tutor, and interactive quizzes.</strong>
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/Next.js-14-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 14" />
+    <img src="https://img.shields.io/badge/TypeScript-5.6-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+    <img src="https://img.shields.io/badge/GSAP-3.15-88CE02?style=for-the-badge&logo=greensock&logoColor=black" alt="GSAP" />
+    <img src="https://img.shields.io/badge/Database-None_(File--Based)-4F46E5?style=for-the-badge" alt="Zero Database" />
+  </p>
+</div>
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Demo Credentials](#demo-credentials)
+- [Key Features](#key-features)
+- [Available Subjects & Content](#available-subjects--content)
+- [Tech Stack & Design System](#tech-stack--design-system)
+- [Architecture](#architecture)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Content Authoring Guide](#content-authoring-guide)
+- [Routes & API Reference](#routes--api-reference)
+
+---
+
+## Overview
+
+**EduPlay** is a Next.js App Router monorepo designed around a zero-database, file-based content architecture. All courses, quizzes, and media assets live in plain folders at the repository root (`courses/`, `quizzes/`, `media/`) and are read server-side with Node `fs`.
+
+Students sign in to browse subjects, read lessons split into unlockable levels with express key-takeaway cards, watch embedded YouTube explainers, ask questions to a built-in lesson tutor, and validate their understanding through animated quizzes with instant feedback.
+
+---
 
 ## Demo Credentials
-- **Username:** `student`
-- **Password:** `eduplay123`
 
-## architecture 
+Use the built-in student account to unlock `/subjects`, courses, and quizzes:
+
+| Field | Value |
+| :--- | :--- |
+| **Username** | `student` |
+| **Password** | `eduplay123` |
+
+Authentication uses an `HttpOnly` cookie (`eduplay_session`) enforced by Next.js middleware (`apps/web/middleware.ts`).
+
+---
+
+## Key Features
+
+- **Animated Landing Page (`/`)**
+  - Built with GSAP & ScrollTrigger (and respects `prefers-reduced-motion`).
+  - Features an interactive SVG graph hero (`InteractiveGraphHero.tsx`), an interactive 3-step walkthrough (`InteractiveHowItWorks.tsx`), animated stats counters, and a live multi-subject Mini-Quiz preview (`MiniQuiz.tsx`).
+- **Protected Student Workspace**
+  - Middleware keeps `/` and `/login` public while redirecting unauthenticated visitors to `/login` for `/subjects/*`.
+  - Authenticated users visiting `/login` are automatically routed to `/subjects`.
+- **Searchable Subject Catalogue (`/subjects`)**
+  - Live search across subject names, descriptions, and topics, plus tab filters (`SubjectsList.tsx`).
+  - Displays estimated study time, chapter titles, and topic tags for each subject.
+- **Level-Based Course Reader (`/subjects/[subjectId]`)**
+  - **Express Summary:** Automatically extracts key ideas into an *"L'essentiel à retenir"* card grid.
+  - **Progressive Levels:** Splits `##` markdown sections into sequential levels with progress persisted in `localStorage`.
+  - **Rich Media:** Renders course illustrations from `public/media/` and embeds YouTube videos or playlists directly in a responsive 16:9 `<iframe>`.
+- **Built-In Subject Tutor (`SubjectTutor.tsx`)**
+  - Floating Q&A assistant inside every course page that searches the active lesson's sections via keyword matching, cites the matching section, and provides subject-specific prompt suggestions.
+- **Interactive Quiz Runner (`/subjects/[subjectId]/quiz`)**
+  - Normalizes quiz JSON files through a dedicated adapter (`normalizeQuizData` in `apps/web/lib/content.ts`).
+  - Features an animated progress bar, instant correct/incorrect option feedback, and a score count-up results screen.
+
+---
+
+## Available Subjects & Content
+
+All four subjects defined in `apps/web/lib/subjects.ts` are active and backed by files at the repository root:
+
+| Subject | Route | Course File | Quiz Questions | Media Included |
+| :--- | :--- | :--- | :---: | :--- |
+| **Math** | `/subjects/math` | `courses/math/graphe_orientes_non_orientes.txt` | 5 | Diagram (`graphes_orientes.png`) + YouTube video |
+| **English** | `/subjects/english` | `courses/english/study_skills.txt` | 10 | Diagram (`study_skills.png`) + YouTube playlist |
+| **Informatique** | `/subjects/informatique` | `courses/informatique/introduction_informatique.txt` | 10 | YouTube video |
+| **Multimedia** | `/subjects/multimedia` | `courses/multimedia/chapter1_introduction_multimedia.txt` | 5 | 2 Diagrams (`domaine_multimedia.png`, `types_de_medias.png`) + YouTube video |
+
+> `/subjects/math` and `/subjects/math/quiz` are available both as explicit routes and via the dynamic `/subjects/[subjectId]` and `/subjects/[subjectId]/quiz` routes.
+
+---
+
+## Tech Stack & Design System
+
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | Next.js 14 (App Router) |
+| **Language** | TypeScript 5.6 |
+| **UI & Styling** | Tailwind CSS 3.4, `clsx`, `tailwind-merge`, `lucide-react` |
+| **Animations** | GSAP 3.15 (`@gsap/react`, `ScrollTrigger`) |
+| **Typography** | Nunito (Google Fonts) |
+| **Content Layer** | Node.js `fs` (server-side) + prebuild media sync script |
+
+### Color Palette
+
+Defined in `apps/web/tailwind.config.ts`:
+
+| Token | Hex | Usage |
+| :--- | :--- | :--- |
+| `primary` | `#4F46E5` | Indigo — primary buttons, links, brand accents |
+| `accent` | `#F59E0B` | Amber — quiz CTAs, badges, highlights |
+| `success` | `#10B981` | Emerald — correct answers, completion states |
+| `danger` | `#EF4444` | Red — incorrect answers, logout & errors |
+| `background` | `#F8FAFC` | Page background |
+| `text` | `#0F172A` | Primary body text |
+| `muted` | `#64748B` | Secondary labels and metadata |
+| `locked` | `#CBD5E1` | Disabled / locked states |
+
+---
+
+## Architecture
+
+EduPlay walks up from `process.cwd()` via `getMonorepoRoot()` in `apps/web/lib/content.ts` until it locates `README.md` and `courses/`, ensuring server-side content loading works regardless of working directory. Before `dev` and `build`, `scripts/copy-media.js` copies root `media/` assets into `apps/web/public/media/` so static images resolve reliably in both local development and serverless deployments (such as Vercel).
+
 ```mermaid
 %% Generated by https://gitdiagram.com/youcef3939/eduplay
 flowchart TD
@@ -108,25 +224,134 @@ class node_auth_api,node_logout_api,node_middleware,node_media_api toneRose
 class node_student toneIndigo
 ```
 
+---
 
-## How to Run
+## Project Structure
 
-1. Navigate to the web application directory:
+```text
+EduPlay/
+├── apps/
+│   └── web/                          # Next.js 14 App Router application
+│       ├── app/
+│       │   ├── api/
+│       │   │   ├── auth/login/       # POST credential check & session cookie
+│       │   │   ├── auth/logout/      # POST clears session cookie
+│       │   │   └── media/[...slug]/  # Fallback media route handler
+│       │   ├── login/                # Student sign-in page
+│       │   ├── subjects/
+│       │   │   ├── page.tsx          # Subject catalogue page
+│       │   │   ├── math/             # Math course & quiz routes
+│       │   │   └── [subjectId]/      # Dynamic course & quiz routes
+│       │   ├── layout.tsx            # Root layout & Nunito Google Font
+│       │   └── page.tsx              # Public landing page
+│       ├── components/               # Interactive UI, GSAP views, Tutor & Quiz
+│       ├── lib/
+│       │   ├── content.ts            # Server-side course & quiz loaders
+│       │   └── subjects.ts           # Subject metadata registry
+│       ├── public/
+│       │   ├── logo.svg              # EduPlay brand icon & favicon
+│       │   └── media/                # Synced static media (copied at dev/prebuild)
+│       ├── middleware.ts             # Route protection & auth redirects
+│       └── tailwind.config.ts        # Theme colors, typography & shadows
+├── courses/                          # Plain-text / Markdown course lessons by subject
+├── quizzes/                          # JSON quiz datasets by subject
+├── media/                            # Source images & YouTube video link files by subject
+├── scripts/
+│   └── copy-media.js                 # Copies root media/ -> apps/web/public/media/
+├── package.json                      # Root convenience scripts (--prefix apps/web)
+└── README.md
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Node.js** 18+ (LTS recommended)
+- **npm**
+
+### Local Development
+
+1. **Install web app dependencies:**
+
    ```bash
    cd apps/web
-   ```
-
-2. Install dependencies:
-   ```bash
    npm install
    ```
 
-3. Start the Next.js development server:
+2. **Start the development server** (from `apps/web` or from the repository root):
+
    ```bash
+   # From apps/web:
+   npm run dev
+
+   # Or from the monorepo root:
    npm run dev
    ```
 
-4. Open your browser and go to:
+   > Running `dev` automatically executes `scripts/copy-media.js` first so all course illustrations are available under `/media/...`.
+
+3. **Open the app:**
+
+   Visit [http://localhost:3000](http://localhost:3000) and sign in with `student` / `eduplay123` to explore `/subjects`.
+
+### Production Build
+
+```bash
+# From apps/web (or root via `npm run build` / `npm run start`):
+npm run build
+npm run start
+```
+
+> `prebuild` automatically runs `node ../../scripts/copy-media.js` before `next build`.
+
+---
+
+## Content Authoring Guide
+
+To add or edit a subject without touching UI code:
+
+1. **Course text (`courses/<subjectId>/<lesson>.txt`)**
+   - Line 1 becomes the course heading (`# Title`).
+   - Separate paragraphs with blank lines.
+   - Start subsections with `## Section Title` to turn them into sequential learning levels.
+   - Optional: add a `## Résumé` (or `## Summary`) section with bullet points to populate the *"L'essentiel à retenir"* summary cards.
+
+2. **Quiz (`quizzes/<subjectId>/<quiz>.json`)**
+   ```json
+   {
+     "subject": "Math",
+     "topic": "Graphes orientés et non orientés",
+     "questions": [
+       {
+         "question": "Question text?",
+         "options": ["Option A", "Option B", "Option C", "Option D"],
+         "answer": 0
+       }
+     ]
+   }
    ```
-   http://localhost:3000
-   ```
+   `normalizeQuizData` supports `answer` (0-based index or matching option string), `answerIndex`, and `correctIndex`.
+
+3. **Media (`media/<subjectId>/`)**
+   - Place diagrams (`.png`, `.jpg`, `.jpeg`, `.svg`, `.webp`) inside `media/<subjectId>/images/`.
+   - Add a `*video_link*.txt` file containing a single YouTube watch, short (`youtu.be`), or playlist URL to automatically render an embedded 16:9 player.
+
+4. **Register the subject**
+   - Add or update the entry in `apps/web/lib/subjects.ts` with `active: true`.
+
+---
+
+## Routes & API Reference
+
+| Route / Endpoint | Access | Purpose |
+| :--- | :--- | :--- |
+| `/` | Public | Animated landing page with mini-quiz preview |
+| `/login` | Public (redirects if logged in) | Student authentication page |
+| `/subjects` | Protected | Searchable & filterable subject catalogue |
+| `/subjects/[subjectId]` | Protected | Level-based course reader, video player, and tutor |
+| `/subjects/[subjectId]/quiz` | Protected | Interactive quiz runner and score summary |
+| `POST /api/auth/login` | Public | Validates demo credentials and sets `eduplay_session` |
+| `POST /api/auth/logout` | Public | Clears `eduplay_session` cookie |
+| `GET /api/media/[...slug]` | Public (path-traversal safe) | Serves files directly from root `media/` |
