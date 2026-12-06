@@ -47,15 +47,15 @@ const FAQ_ITEMS = [
   },
   {
     q: "Quels types de médias sont inclus dans chaque cours ?",
-    a: "Chaque leçon combine une synthèse textuelle claire, des schémas visuels annotés, une capsule vidéo de référence et un quiz interactif avec correction immédiate.",
+    a: "Les cours combinent des leçons structurées, des ressources visuelles, un parcours par niveaux et un quiz avec correction immédiate.",
   },
   {
     q: "Comment fonctionne la validation par quiz ?",
-    a: "Chaque quiz comporte 5 questions ciblées. Dès que vous choisissez une option, la bonne réponse est immédiatement surlignée en vert et un feedback explicatif s'affiche.",
+    a: "Chaque matière a son propre quiz. Dès que vous choisissez une option, la bonne réponse est immédiatement surlignée et un feedback s'affiche.",
   },
   {
     q: "Les autres matières (English, Informatique, Multimédia) seront-elles disponibles ?",
-    a: "Oui, ces matières font partie de notre programme pédagogique et leurs chapitres sont actuellement en cours d'intégration.",
+    a: "Oui ! English, Informatique et Multimédia sont maintenant disponibles avec leurs cours interactifs et leurs quiz.",
   },
 ];
 
@@ -73,6 +73,7 @@ export default function LandingClientView({
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [notifiedSubjects, setNotifiedSubjects] = useState<Record<string, boolean>>({});
+  const firstAvailableSubject = subjects.find((subject) => subject.active) ?? subjects[0];
 
   useGSAP(
     () => {
@@ -84,8 +85,8 @@ export default function LandingClientView({
       ).matches;
 
       if (prefersReducedMotion) {
-        setStatSubjects(4);
-        setStatQuestions(5);
+        setStatSubjects(subjects.length);
+        setStatQuestions(subjects.filter((subject) => subject.active).length);
         setStatMedia(3);
         return;
       }
@@ -153,8 +154,8 @@ export default function LandingClientView({
         once: true,
         onEnter: () => {
           const stats = [
-            { target: 4, setter: setStatSubjects },
-            { target: 5, setter: setStatQuestions },
+            { target: subjects.length, setter: setStatSubjects },
+            { target: subjects.filter((subject) => subject.active).length, setter: setStatQuestions },
             { target: 3, setter: setStatMedia },
           ];
 
@@ -330,12 +331,12 @@ export default function LandingClientView({
             <div key={groupIndex} className="flex items-center gap-8 px-4 flex-shrink-0">
               <span className="flex items-center gap-2">
                 <Flame className="w-4 h-4 text-accent" />
-                <span>THÉORIE DES GRAPHES</span>
+                <span>COURS MULTIDISCIPLINAIRES</span>
               </span>
               <span>✦</span>
               <span>FEEDBACK INSTANTANÉ</span>
               <span>✦</span>
-              <span className="text-amber-400">QUIZ DE 5 QUESTIONS</span>
+              <span className="text-amber-400">QUIZ PERSONNALISÉS</span>
               <span>✦</span>
               <span>SCHÉMAS VECTORIELS</span>
               <span>✦</span>
@@ -422,7 +423,7 @@ export default function LandingClientView({
                 {statQuestions}
               </div>
               <div className="text-xl font-bold text-indigo-100 mb-1">
-                Questions par quiz
+                Matières disponibles
               </div>
               <p className="text-sm text-indigo-200">
                 Évaluation ciblée, rapide et efficace
@@ -459,7 +460,7 @@ export default function LandingClientView({
               Aperçu des matières
             </h2>
             <p className="mt-3 text-lg text-muted max-w-2xl mx-auto">
-              Accédez au chapitre actif de Mathématiques ou pré-enregistrez-vous pour les futures leçons.
+              Explorez les matières disponibles et choisissez un cours pour commencer.
             </p>
           </div>
 
@@ -469,7 +470,11 @@ export default function LandingClientView({
                 return (
                   <div
                     key={subject.id}
-                    ref={activeSubjectCardRef}
+                    ref={
+                      subject.id === firstAvailableSubject?.id
+                        ? activeSubjectCardRef
+                        : undefined
+                    }
                     onMouseMove={handleCardMouseMove}
                     onMouseLeave={handleCardMouseLeave}
                     className="subject-preview-item group bg-white rounded-3xl p-8 border-2 border-indigo-200 hover:border-primary shadow-soft hover:shadow-card transition-shadow duration-300 flex flex-col justify-between relative overflow-hidden"
@@ -495,24 +500,24 @@ export default function LandingClientView({
                         {subject.description}
                       </p>
 
-                      {/* Topic Tags */}
-                      <div className="mt-5 flex flex-wrap gap-2">
-                        <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
-                          Graphes orientés & non orientés
-                        </span>
-                        <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
-                          Degrés entrant/sortant
-                        </span>
-                        <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
-                          Matrice d&apos;adjacence
-                        </span>
-                      </div>
+                      {subject.topics && (
+                        <div className="mt-5 flex flex-wrap gap-2">
+                          {subject.topics.map((topic) => (
+                            <span
+                              key={topic}
+                              className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700"
+                            >
+                              {topic}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     <div className="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between gap-4">
                       <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
                         <Clock className="w-4 h-4 text-accent" />
-                        <span>~15 min de révision</span>
+                        <span>{subject.estimatedTime ?? "Cours interactif"}</span>
                       </div>
                       <Link
                         href={`/subjects/${subject.id}`}

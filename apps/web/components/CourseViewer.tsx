@@ -28,6 +28,7 @@ function getYouTubeEmbedUrl(url: string): string | null {
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import type { CourseData } from "@/lib/content";
+import { SUBJECTS } from "@/lib/subjects";
 import SubjectTutor from "@/components/SubjectTutor";
 
 gsap.registerPlugin(useGSAP);
@@ -48,7 +49,7 @@ function getLessonLevels(paragraphs: string[], courseTitle: string): LessonLevel
   let currentLevel: LessonLevel | null = null;
 
   paragraphs.forEach((paragraph) => {
-    const headingMatch = paragraph.match(/^#{1,6}\s+(.+)$/);
+    const headingMatch = paragraph.match(/^##\s+(.+)$/);
     if (headingMatch) {
       if (currentLevel) levels.push(currentLevel);
       currentLevel = { title: headingMatch[1].trim(), paragraphs: [] };
@@ -66,6 +67,7 @@ function getLessonLevels(paragraphs: string[], courseTitle: string): LessonLevel
 export default function CourseViewer({ course }: CourseViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const levels = getLessonLevels(course.paragraphs, course.heading);
+  const subject = SUBJECTS.find((item) => item.id === course.subjectId);
   const progressKey = `eduplay-course-progress-${course.subjectId}`;
   const [activeLevelIndex, setActiveLevelIndex] = useState(0);
   const [completedLevels, setCompletedLevels] = useState<number[]>([]);
@@ -175,7 +177,7 @@ export default function CourseViewer({ course }: CourseViewerProps) {
         <div className="course-header mb-8 pb-6 border-b border-slate-100">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-primary font-bold text-sm mb-3">
             <BookOpen className="w-4 h-4" />
-            <span>Mathématiques • Théorie des Graphes</span>
+            <span>{subject?.name ?? "Cours"} • {course.heading}</span>
           </div>
           <h1 className="course-heading text-3xl sm:text-4xl font-black text-text tracking-tight leading-tight">
             {course.heading}
@@ -455,7 +457,7 @@ export default function CourseViewer({ course }: CourseViewerProps) {
           </div>
 
           <Link
-            href="/subjects/math/quiz"
+            href={`/subjects/${course.subjectId}/quiz`}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-3 py-4 px-8 rounded-xl bg-accent hover:bg-amber-600 text-white font-extrabold text-lg sm:text-xl shadow-soft hover:shadow-lg transition-all duration-200 active:scale-95 flex-shrink-0"
           >
             <span>Start quiz</span>
@@ -488,6 +490,15 @@ function LessonParagraph({
   paragraph: string;
   index: number;
 }) {
+  const subheading = paragraph.match(/^#{3,6}\s+(.+)$/);
+  if (subheading) {
+    return (
+      <h3 className="pt-2 text-lg font-extrabold text-slate-900 sm:text-xl">
+        {subheading[1].trim()}
+      </h3>
+    );
+  }
+
   const lines = paragraph.split(/\r?\n/).filter((line) => line.trim());
   const isList = lines.length > 0 && lines.every((line) => /^\s*[-*]\s+/.test(line));
   const isTable =

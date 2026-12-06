@@ -41,6 +41,8 @@ export default function SubjectsList({ subjects }: SubjectsListProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterTab, setFilterTab] = useState<"all" | "active" | "coming">("all");
   const [notifiedSubjects, setNotifiedSubjects] = useState<Record<string, boolean>>({});
+  const activeSubjectCount = subjects.filter((subject) => subject.active).length;
+  const firstAvailableSubject = subjects.find((subject) => subject.active);
 
   // Entrance animations with GSAP
   useGSAP(
@@ -231,7 +233,7 @@ export default function SubjectsList({ subjects }: SubjectsListProps) {
             </h1>
 
             <p className="text-indigo-100 text-base sm:text-lg font-normal leading-relaxed">
-              Prêt pour votre révision du jour ? Explorez la leçon de Mathématiques, observez le schéma et testez votre score au quiz.
+              Prêt pour votre révision du jour ? Choisissez une matière, avancez niveau par niveau et testez vos connaissances avec son quiz.
             </p>
           </div>
 
@@ -239,16 +241,18 @@ export default function SubjectsList({ subjects }: SubjectsListProps) {
           <div className="w-full md:w-auto flex-shrink-0 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 flex flex-col sm:flex-row md:flex-col items-center gap-4 text-center">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-xl bg-accent text-slate-900 flex items-center justify-center font-black text-xl shadow-soft">
-                ∑
+                {firstAvailableSubject?.name.slice(0, 1) ?? "E"}
               </div>
               <div className="text-left">
-                <div className="text-xs text-indigo-200 font-bold uppercase">Cours recommandé</div>
-                <div className="font-extrabold text-base">Théorie des Graphes</div>
+                <div className="text-xs text-indigo-200 font-bold uppercase">Cours disponible</div>
+                <div className="font-extrabold text-base">
+                  {firstAvailableSubject?.name ?? "Explorer les matières"}
+                </div>
               </div>
             </div>
 
             <Link
-              href="/subjects/math"
+              href={`/subjects/${firstAvailableSubject?.id ?? "math"}`}
               className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-white hover:bg-indigo-50 text-primary font-bold text-sm shadow-soft hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
             >
               <span>Continuer</span>
@@ -267,7 +271,9 @@ export default function SubjectsList({ subjects }: SubjectsListProps) {
             <BookOpen className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-2xl font-black text-text">1 / 4</div>
+            <div className="text-2xl font-black text-text">
+              {activeSubjectCount} / {subjects.length}
+            </div>
             <div className="text-xs font-bold text-muted uppercase tracking-wider">
               Matière active
             </div>
@@ -325,7 +331,7 @@ export default function SubjectsList({ subjects }: SubjectsListProps) {
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
           >
-            Toutes les matières (4)
+            Toutes les matières ({subjects.length})
           </button>
           <button
             onClick={() => setFilterTab("active")}
@@ -336,7 +342,7 @@ export default function SubjectsList({ subjects }: SubjectsListProps) {
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span>Disponible (1)</span>
+            <span>Disponible ({activeSubjectCount})</span>
           </button>
           <button
             onClick={() => setFilterTab("coming")}
@@ -347,7 +353,7 @@ export default function SubjectsList({ subjects }: SubjectsListProps) {
             }`}
           >
             <Lock className="w-3.5 h-3.5" />
-            <span>À venir (3)</span>
+            <span>À venir ({subjects.length - activeSubjectCount})</span>
           </button>
         </div>
 
@@ -424,19 +430,19 @@ export default function SubjectsList({ subjects }: SubjectsListProps) {
                   <div className="mt-6 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 grid grid-cols-2 gap-3 text-xs font-bold text-slate-700">
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-primary" />
-                      <span>10 chapitres théoriques</span>
+                      <span>Cours interactif</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-accent" />
-                      <span>1 schéma vectoriel</span>
+                      <span>Leçon par niveaux</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      <span>1 capsule vidéo</span>
+                      <span>Tuteur de matière</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-purple-600" />
-                      <span>Quiz de 5 questions</span>
+                      <span>Quiz de révision</span>
                     </div>
                   </div>
                 </div>
@@ -575,7 +581,7 @@ export default function SubjectsList({ subjects }: SubjectsListProps) {
             Astuce d&apos;apprentissage EduPlay
           </h4>
           <p className="text-sm text-amber-900/90 leading-relaxed">
-            Pour assimiler les graphes orientés plus efficacement, essayez de tracer à la main les relations {`{A, B}`} et les sens de flèches tout en lisant le chapitre, puis vérifiez immédiatement vos réponses dans le quiz !
+            Avancez niveau par niveau, demandez au tuteur d&apos;expliquer les notions difficiles, puis vérifiez ce que vous avez retenu avec le quiz de la matière.
           </p>
         </div>
       </div>

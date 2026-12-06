@@ -1,5 +1,7 @@
 import fs from "fs";
 import path from "path";
+export { SUBJECTS } from "@/lib/subjects";
+export type { SubjectItem } from "@/lib/subjects";
 
 /**
  * Resolves the monorepo root by walking up from process.cwd()
@@ -21,64 +23,6 @@ export function getMonorepoRoot(): string {
     currentDir = parentDir;
   }
 }
-
-export interface SubjectItem {
-  id: string;
-  name: string;
-  description: string;
-  active: boolean;
-  badge?: string;
-  icon: string;
-  chapterTitle?: string;
-  topics?: string[];
-  estimatedTime?: string;
-}
-
-export const SUBJECTS: SubjectItem[] = [
-  {
-    id: "math",
-    name: "Math",
-    description: "Théorie des graphes : découvrez les graphes orientés, non orientés et leurs applications.",
-    active: true,
-    icon: "Calculator",
-    chapterTitle: "Chapitre 1 : Graphes orientés et non orientés",
-    topics: ["Sommets & Arêtes", "Degrés entrant / sortant", "Matrice d'adjacence", "Applications"],
-    estimatedTime: "~15 min",
-  },
-  {
-    id: "english",
-    name: "English",
-    description: "Study skills, reading strategies, and academic vocabulary for success.",
-    active: false,
-    badge: "Coming soon",
-    icon: "BookOpen",
-    chapterTitle: "Chapter 1 : Essential Study Skills",
-    topics: ["SMART Goals", "Time Management", "Active Reading"],
-    estimatedTime: "En cours d'intégration",
-  },
-  {
-    id: "informatique",
-    name: "Informatique",
-    description: "Fondements de l'informatique, systèmes et algorithmique de base.",
-    active: false,
-    badge: "Coming soon",
-    icon: "Code",
-    chapterTitle: "Chapitre 1 : Introduction à l'informatique",
-    topics: ["Architecture & Matériel", "Systèmes & Fichiers", "Algorithmique"],
-    estimatedTime: "En cours d'intégration",
-  },
-  {
-    id: "multimedia",
-    name: "Multimedia",
-    description: "Traitement de l'image, vidéo numérique et conception interactive.",
-    active: false,
-    badge: "Coming soon",
-    icon: "Film",
-    chapterTitle: "Chapitre 1 : Domaine du Multimédia",
-    topics: ["Image vectorielle / matricielle", "Compression", "Numérisation"],
-    estimatedTime: "En cours d'intégration",
-  },
-];
 
 export interface CourseData {
   subjectId: string;
@@ -144,7 +88,7 @@ export function getCourseData(subjectId: string): CourseData | null {
     .filter((p) => p.length > 0);
 
   const summaryHeadingIndex = allParagraphs.findIndex((paragraph) =>
-    /^#{1,6}\s*(?:\d+[.)]?\s*)?(?:résumé|summary|à retenir)(?:\s|$)/i.test(paragraph)
+    /^#{1,6}\s*(?:\d+[.)]?\s*)?(?:résumé|summary|synthèse|à retenir)(?:\s|$)/i.test(paragraph)
   );
   const summaryParagraphs: string[] = [];
 
@@ -156,10 +100,37 @@ export function getCourseData(subjectId: string): CourseData | null {
     }
   }
 
-  const summaryPoints = summaryParagraphs
+  let summaryPoints = summaryParagraphs
     .flatMap((paragraph) => paragraph.split(/\r?\n/))
     .map((line) => line.replace(/^\s*[-*•]\s*/, "").replace(/\*\*/g, "").trim())
     .filter(Boolean);
+
+  if (summaryPoints.length === 0) {
+    let currentSection = "";
+    const sectionSummaries: string[] = [];
+
+    for (const paragraph of allParagraphs) {
+      const headingMatch = paragraph.match(/^#{1,2}\s+(.+)$/);
+      if (headingMatch) {
+        currentSection = headingMatch[1].replace(/^\d+[.)]?\s*/, "").trim();
+        continue;
+      }
+
+      if (!currentSection || /^#{1,6}\s/.test(paragraph)) continue;
+      const firstSentence = paragraph
+        .replace(/\*\*(.*?)\*\*/g, "$1")
+        .replace(/^\s*[-*]\s+/gm, "")
+        .replace(/\s+/g, " ")
+        .match(/[^.!?]+[.!?]?/)?.[0]
+        .trim();
+      if (firstSentence) {
+        sectionSummaries.push(`${currentSection} — ${firstSentence}`);
+        currentSection = "";
+      }
+    }
+
+    summaryPoints = sectionSummaries.slice(0, 6);
+  }
   const summaryParagraphIndexes = new Set<number>();
   if (summaryHeadingIndex >= 0) {
     summaryParagraphIndexes.add(summaryHeadingIndex);
