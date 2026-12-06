@@ -16,9 +16,15 @@ import type { NormalizedQuestion } from "@/lib/content";
 
 interface MiniQuizProps {
   question: NormalizedQuestion;
+  subjectId: string;
+  subjectName: string;
 }
 
-export default function MiniQuiz({ question }: MiniQuizProps) {
+export default function MiniQuiz({
+  question,
+  subjectId,
+  subjectName,
+}: MiniQuizProps) {
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -160,7 +166,7 @@ export default function MiniQuiz({ question }: MiniQuizProps) {
       <div className="flex items-center justify-between gap-3 mb-6">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-indigo-50 to-amber-50 border border-indigo-200 text-primary font-bold text-xs sm:text-sm shadow-sm">
           <Sparkles className="w-4 h-4 text-accent animate-spin" style={{ animationDuration: "6s" }} />
-          <span>Mini-Quiz Interactif Démo</span>
+          <span>Mini-quiz · {subjectName}</span>
         </div>
 
         {isAnswered && (
@@ -269,7 +275,7 @@ export default function MiniQuiz({ question }: MiniQuizProps) {
             </div>
             <p className="text-sm mt-1 leading-relaxed opacity-90">
               {isCorrect
-                ? "Un graphe G = (V, E) est composé d'un ensemble de sommets V reliés par des arêtes E."
+                ? "Bonne réponse ! Vous avez identifié la bonne option."
                 : `La bonne réponse était l'option ${String.fromCharCode(
                     65 + question.answerIndex
                   )} (${question.options[question.answerIndex]}).`}
@@ -277,7 +283,7 @@ export default function MiniQuiz({ question }: MiniQuizProps) {
           </div>
 
           <Link
-            href="/subjects/math"
+            href={`/subjects/${subjectId}`}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-primary hover:bg-indigo-700 text-white font-bold text-sm shadow-soft hover:-translate-y-0.5 active:translate-y-0 transition-all whitespace-nowrap"
           >
             <span>Voir le cours complet</span>
