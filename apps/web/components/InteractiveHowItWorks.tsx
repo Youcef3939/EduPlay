@@ -1,22 +1,40 @@
 "use client";
 
 import { useState, useRef } from "react";
-import Image from "next/image";
 import {
   Compass,
-  Layers,
   Award,
   BookOpen,
+  Calculator,
+  Code,
+  Film,
   PlayCircle,
   CheckCircle2,
-  Sparkles,
-  ArrowRight,
-  TrendingUp,
 } from "lucide-react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import type { SubjectItem } from "@/lib/content";
 
-export default function InteractiveHowItWorks() {
+interface InteractiveHowItWorksProps {
+  subjects: SubjectItem[];
+}
+
+function getSubjectIcon(icon: string) {
+  switch (icon) {
+    case "Calculator":
+      return <Calculator className="h-4 w-4" />;
+    case "Code":
+      return <Code className="h-4 w-4" />;
+    case "Film":
+      return <Film className="h-4 w-4" />;
+    default:
+      return <BookOpen className="h-4 w-4" />;
+  }
+}
+
+export default function InteractiveHowItWorks({
+  subjects,
+}: InteractiveHowItWorksProps) {
   const [activeStep, setActiveStep] = useState<number>(1);
   const previewRef = useRef<HTMLDivElement>(null);
 
@@ -149,7 +167,7 @@ export default function InteractiveHowItWorks() {
                   )}
                 </div>
                 <p className="mt-2 text-muted text-sm sm:text-base leading-relaxed">
-                  Répondez aux 5 questions dynamiques, visualisez vos erreurs et boostez votre score de réussite.
+                  Répondez aux questions de la matière, consultez vos corrections et suivez votre progression.
                 </p>
               </div>
             </div>
@@ -181,20 +199,22 @@ export default function InteractiveHowItWorks() {
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-3 pt-2">
-                  <div className="p-3.5 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md flex items-center gap-3">
-                    <span className="w-8 h-8 rounded-xl bg-accent text-white flex items-center justify-center font-bold text-xs">∑</span>
-                    <div>
-                      <div className="font-bold text-sm">Mathématiques</div>
-                      <div className="text-[11px] text-green-300 font-semibold">● Disponible</div>
+                  {subjects.map((subject, index) => (
+                    <div
+                      key={subject.id}
+                      className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 p-3.5 backdrop-blur-md"
+                    >
+                      <span className={`flex h-8 w-8 items-center justify-center rounded-xl text-white ${
+                        ["bg-indigo-500", "bg-emerald-500", "bg-sky-500", "bg-amber-500"][index % 4]
+                      }`}>
+                        {getSubjectIcon(subject.icon)}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-bold">{subject.name}</div>
+                        <div className="text-[11px] font-semibold text-green-300">● Disponible</div>
+                      </div>
                     </div>
-                  </div>
-                  <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 opacity-60 flex items-center gap-3">
-                    <span className="w-8 h-8 rounded-xl bg-slate-700 text-white flex items-center justify-center font-bold text-xs">&lt;/&gt;</span>
-                    <div>
-                      <div className="font-bold text-sm">Informatique</div>
-                      <div className="text-[11px] text-slate-300">Bientôt</div>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
             )}
@@ -204,14 +224,14 @@ export default function InteractiveHowItWorks() {
               <div className="space-y-6 relative z-10">
                 <div className="flex items-center justify-between">
                   <span className="px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
-                    Aperçu • Multimédia
+                    Aperçu • Ressources
                   </span>
                   <PlayCircle className="w-5 h-5 text-accent animate-pulse" />
                 </div>
                 <div>
-                  <h4 className="text-2xl font-black mb-2">Supports visuels & Vidéos</h4>
+                  <h4 className="text-2xl font-black mb-2">Des ressources adaptées</h4>
                   <p className="text-indigo-200 text-sm">
-                    Schémas annotés et capsules vidéo sélectionnées pour chaque leçon.
+                    Des supports visuels et des explications pour mieux retenir chaque notion.
                   </p>
                 </div>
                 <div className="p-4 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md flex items-center gap-4">
@@ -243,8 +263,8 @@ export default function InteractiveHowItWorks() {
                 </div>
                 <div className="p-4 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-between">
                   <div>
-                    <div className="text-xs text-indigo-200 font-semibold uppercase">Score obtenu</div>
-                    <div className="text-3xl font-black text-green-300">5 / 5 (100%)</div>
+                    <div className="text-xs text-indigo-200 font-semibold uppercase">Après chaque réponse</div>
+                    <div className="text-2xl font-black text-green-300">Une correction claire</div>
                   </div>
                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-500/20 text-green-300 border border-green-400/30 text-xs font-bold">
                     <CheckCircle2 className="w-4 h-4" />

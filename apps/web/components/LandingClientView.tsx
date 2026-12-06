@@ -21,13 +21,14 @@ import {
   Bell,
   Clock,
   Flame,
+  GraduationCap,
+  Brain,
 } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import LandingNavbar from "./LandingNavbar";
 import MiniQuiz from "./MiniQuiz";
-import InteractiveGraphHero from "./InteractiveGraphHero";
 import InteractiveHowItWorks from "./InteractiveHowItWorks";
 import type { NormalizedQuestion, SubjectItem } from "@/lib/content";
 
@@ -36,7 +37,11 @@ if (typeof window !== "undefined") {
 }
 
 interface LandingClientViewProps {
-  quizQuestion: NormalizedQuestion;
+  quizQuestions: Array<{
+    subjectId: string;
+    subjectName: string;
+    question: NormalizedQuestion;
+  }>;
   subjects: SubjectItem[];
 }
 
@@ -54,26 +59,35 @@ const FAQ_ITEMS = [
     a: "Chaque matière a son propre quiz. Dès que vous choisissez une option, la bonne réponse est immédiatement surlignée et un feedback s'affiche.",
   },
   {
-    q: "Les autres matières (English, Informatique, Multimédia) seront-elles disponibles ?",
-    a: "Oui ! English, Informatique et Multimédia sont maintenant disponibles avec leurs cours interactifs et leurs quiz.",
+    q: "Comment choisir une matière ?",
+    a: "Parcourez les matières, découvrez leurs thèmes et ouvrez un cours pour suivre un parcours guidé à votre rythme.",
   },
 ];
 
 export default function LandingClientView({
-  quizQuestion,
+  quizQuestions,
   subjects,
 }: LandingClientViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const activeSubjectCardRef = useRef<HTMLDivElement>(null);
 
-  // Animated stat values (for count-up)
   const [statSubjects, setStatSubjects] = useState(0);
-  const [statQuestions, setStatQuestions] = useState(0);
+  const [statAvailableCourses, setStatAvailableCourses] = useState(0);
   const [statMedia, setStatMedia] = useState(0);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [notifiedSubjects, setNotifiedSubjects] = useState<Record<string, boolean>>({});
-  const firstAvailableSubject = subjects.find((subject) => subject.active) ?? subjects[0];
+  const availableSubjects = subjects.filter((subject) => subject.active);
+  const firstAvailableSubject = availableSubjects[0] ?? subjects[0];
+  const firstNonMathQuiz = quizQuestions.find(
+    (quiz) => quiz.subjectId !== "math"
+  );
+  const [selectedQuizSubjectId, setSelectedQuizSubjectId] = useState(
+    firstNonMathQuiz?.subjectId ?? quizQuestions[0]?.subjectId ?? ""
+  );
+  const selectedQuiz = quizQuestions.find(
+    (quiz) => quiz.subjectId === selectedQuizSubjectId
+  ) ?? quizQuestions[0];
 
   useGSAP(
     () => {
@@ -86,7 +100,7 @@ export default function LandingClientView({
 
       if (prefersReducedMotion) {
         setStatSubjects(subjects.length);
-        setStatQuestions(subjects.filter((subject) => subject.active).length);
+        setStatAvailableCourses(availableSubjects.length);
         setStatMedia(3);
         return;
       }
@@ -129,7 +143,7 @@ export default function LandingClientView({
           "-=0.3"
         )
         .from(
-          ".hero-graph-box",
+          ".hero-course-panel",
           {
             scale: 0.9,
             opacity: 0,
@@ -155,7 +169,7 @@ export default function LandingClientView({
         onEnter: () => {
           const stats = [
             { target: subjects.length, setter: setStatSubjects },
-            { target: subjects.filter((subject) => subject.active).length, setter: setStatQuestions },
+            { target: availableSubjects.length, setter: setStatAvailableCourses },
             { target: 3, setter: setStatMedia },
           ];
 
@@ -257,66 +271,115 @@ export default function LandingClientView({
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left Content */}
+            {/* Hero copy */}
             <div className="lg:col-span-7 text-center lg:text-left">
-              {/* Live Pill Badge */}
               <div className="hero-badge inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-indigo-200/90 shadow-soft text-primary font-bold text-xs sm:text-sm mb-6">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
-                <span>Plateforme d&apos;apprentissage interactive</span>
+                  <span>{availableSubjects.length} matières prêtes à explorer</span>
                 <span className="text-muted">•</span>
-                <span className="text-accent font-extrabold">100% Démo</span>
+                  <span className="text-accent font-extrabold">Apprenez en jouant</span>
               </div>
 
-              {/* Headline */}
               <h1 className="hero-headline text-4xl sm:text-5xl md:text-6xl font-black text-text tracking-tight leading-[1.12] mb-6">
-                Apprenez avec des cours clairs,{" "}
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary via-indigo-600 to-accent">
-                  des graphes visuels
-                </span>{" "}
-                et des quiz immédiats.
+                  Un nouvel élan pour apprendre{" "}
+                  <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary via-indigo-600 to-accent">
+                    toutes vos matières.
+                  </span>
               </h1>
 
-              {/* Subtitle */}
               <p className="hero-subtitle text-lg sm:text-xl text-muted font-normal leading-relaxed mb-8 max-w-xl mx-auto lg:mx-0">
-                EduPlay combine résumés théoriques, schémas vectoriels, capsules vidéo et tests de connaissances pour une compréhension sans friction.
+                  Des leçons courtes, des parcours par niveaux et des quiz pour progresser en Math, English, Informatique et Multimédia.
               </p>
 
-              {/* Hero CTAs */}
               <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 mb-8">
                 <Link
                   href={isAuthenticated ? "/subjects" : "/login"}
                   className="hero-cta-btn w-full sm:w-auto inline-flex items-center justify-center gap-3 py-4 px-8 rounded-2xl bg-primary hover:bg-indigo-700 text-white font-extrabold text-lg shadow-soft hover:shadow-card hover:-translate-y-1 active:translate-y-0 transition-all duration-200 group"
                 >
-                  <span>{isAuthenticated ? "Accéder aux cours" : "Start learning"}</span>
+                  <span>{isAuthenticated ? "Explorer les matières" : "Commencer à apprendre"}</span>
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1.5 transition-transform" />
                 </Link>
 
                 <a
-                  href="#mini-quiz"
+                  href="#subjects-preview"
                   className="hero-cta-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 py-4 px-7 rounded-2xl bg-white hover:bg-indigo-50/50 text-text font-bold text-lg border-2 border-slate-200 hover:border-primary shadow-sm hover:-translate-y-1 active:translate-y-0 transition-all duration-200"
                 >
-                  <Sparkles className="w-5 h-5 text-accent" />
-                  <span>Tester le mini-quiz</span>
+                  <BookOpen className="w-5 h-5 text-accent" />
+                  <span>Voir les matières</span>
                 </a>
               </div>
 
-              {/* Student Trust Proof */}
-              <div className="flex items-center justify-center lg:justify-start gap-4 text-xs sm:text-sm text-slate-600">
-                <div className="flex -space-x-2">
-                  <span className="w-8 h-8 rounded-full bg-indigo-500 border-2 border-white flex items-center justify-center text-white text-xs font-bold">M</span>
-                  <span className="w-8 h-8 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center text-white text-xs font-bold">A</span>
-                  <span className="w-8 h-8 rounded-full bg-amber-500 border-2 border-white flex items-center justify-center text-white text-xs font-bold">Y</span>
-                </div>
-                <div>
-                  <span className="font-bold text-slate-800">Compte démo inclus :</span>{" "}
-                  <code className="bg-slate-100 px-1.5 py-0.5 rounded text-primary font-bold">student</code> / <code className="bg-slate-100 px-1.5 py-0.5 rounded text-primary font-bold">eduplay123</code>
-                </div>
+              <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+                {availableSubjects.map((subject) => (
+                  <span
+                    key={subject.id}
+                    className="rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm"
+                  >
+                    {subject.name}
+                  </span>
+                ))}
               </div>
             </div>
 
-            {/* Right Interactive Graph Hero Component */}
-            <div className="hero-graph-box lg:col-span-5 flex justify-center">
-              <InteractiveGraphHero />
+            <div className="hero-course-panel lg:col-span-5">
+              <div className="relative overflow-hidden rounded-[2rem] border border-indigo-900/10 bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 p-6 text-white shadow-2xl sm:p-8">
+                <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-indigo-500/30 blur-3xl" />
+                <div className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-amber-400/15 blur-3xl" />
+                <div className="relative">
+                  <div className="mb-7 flex items-center justify-between gap-4">
+                    <div>
+                      <p className="mb-1 text-xs font-extrabold uppercase tracking-[0.18em] text-indigo-200">
+                        Votre espace d&apos;apprentissage
+                      </p>
+                      <h2 className="text-2xl font-black tracking-tight sm:text-3xl">
+                        Qu&apos;est-ce qu&apos;on révise ?
+                      </h2>
+                    </div>
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10">
+                      <GraduationCap className="h-6 w-6 text-amber-300" />
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    {availableSubjects.map((subject, index) => {
+                      const iconClass = [
+                        "bg-indigo-100 text-indigo-700",
+                        "bg-emerald-100 text-emerald-700",
+                        "bg-sky-100 text-sky-700",
+                        "bg-amber-100 text-amber-700",
+                      ][index % 4];
+
+                      return (
+                        <Link
+                          key={subject.id}
+                          href={`/subjects/${subject.id}`}
+                          className="group rounded-2xl border border-white/10 bg-white/[0.08] p-4 transition-all hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                        >
+                          <span className={`mb-4 flex h-10 w-10 items-center justify-center rounded-xl ${iconClass}`}>
+                            {getSubjectIcon(subject.icon, true)}
+                          </span>
+                          <span className="block font-extrabold text-white">
+                            {subject.name}
+                          </span>
+                          <span className="mt-1 block line-clamp-2 text-xs leading-relaxed text-indigo-100/75">
+                            {subject.topics?.slice(0, 2).join(" · ") ?? subject.description}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between border-t border-white/15 pt-4 text-sm">
+                    <span className="inline-flex items-center gap-2 font-semibold text-indigo-100">
+                      <Brain className="h-4 w-4 text-amber-300" />
+                      Leçons, tuteur et quiz
+                    </span>
+                    <span className="font-extrabold text-amber-200">
+                      {availableSubjects.length} parcours
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -356,20 +419,49 @@ export default function LandingClientView({
           ===================================================== */}
       <section id="mini-quiz" className="py-20 bg-slate-50 border-b border-slate-200/80">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+          <div className="text-center mb-8">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-primary font-bold text-xs uppercase tracking-wider mb-3">
               <Sparkles className="w-4 h-4 text-accent" />
               <span>Aperçu interactif</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-text tracking-tight">
-              Testez notre format de quiz en direct
+              Un petit défi dans votre matière
             </h2>
             <p className="mt-3 text-lg text-muted max-w-xl mx-auto">
-              Cliquez sur une option ci-dessous pour déclencher la correction automatique et l&apos;animation de feedback.
+              Choisissez une matière, répondez à une question et découvrez votre résultat instantanément.
             </p>
           </div>
 
-          <MiniQuiz question={quizQuestion} />
+          <div className="mb-7 flex flex-wrap justify-center gap-2">
+            {quizQuestions.map((quiz) => {
+              const isSelected = quiz.subjectId === selectedQuiz?.subjectId;
+
+              return (
+                <button
+                  key={quiz.subjectId}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedQuizSubjectId(quiz.subjectId)}
+                  className={`rounded-full border px-4 py-2 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                    isSelected
+                      ? "border-primary bg-primary text-white shadow-soft"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-primary hover:text-primary"
+                  }`}
+                >
+                  {quiz.subjectName}
+                </button>
+              );
+            })}
+          </div>
+
+          {selectedQuiz && (
+            <MiniQuiz
+              key={selectedQuiz.subjectId}
+              question={selectedQuiz.question}
+              subjectId={selectedQuiz.subjectId}
+              subjectName={selectedQuiz.subjectName}
+            />
+          )}
         </div>
       </section>
 
@@ -391,7 +483,7 @@ export default function LandingClientView({
             </p>
           </div>
 
-          <InteractiveHowItWorks />
+          <InteractiveHowItWorks subjects={availableSubjects} />
         </div>
       </section>
 
@@ -420,13 +512,13 @@ export default function LandingClientView({
             {/* Stat 2 */}
             <div className="pt-6 sm:pt-0 sm:px-6">
               <div className="stat-number text-5xl sm:text-6xl font-black tracking-tight text-white mb-2">
-                {statQuestions}
+                {statAvailableCourses}
               </div>
               <div className="text-xl font-bold text-indigo-100 mb-1">
-                Matières disponibles
+                Parcours accessibles
               </div>
               <p className="text-sm text-indigo-200">
-                Évaluation ciblée, rapide et efficace
+                Des contenus prêts à explorer
               </p>
             </div>
 
