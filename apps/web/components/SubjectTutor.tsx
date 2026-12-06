@@ -26,12 +26,33 @@ const suggestions = [
   "À quoi sert une matrice d'adjacence ?",
 ];
 
+const subjectSuggestions: Record<string, string[]> = {
+  english: [
+    "What does SMART stand for?",
+    "How does the Pomodoro Technique work?",
+    "What is the difference between skimming and scanning?",
+  ],
+  informatique: [
+    "Quelles sont les quatre opérations principales d'un ordinateur ?",
+    "Quelle est la différence entre le matériel et le logiciel ?",
+    "Quel est le rôle d'un système d'exploitation ?",
+  ],
+  multimedia: [
+    "Quels sont les cinq types de médias ?",
+    "Quelle est la différence entre hypertexte et hypermédia ?",
+    "À quoi sert la compression ?",
+  ],
+};
+
 const stopWords = new Set([
   "avec", "dans", "des", "du", "elle", "elles", "est", "et", "explique", "entre",
   "faire", "fait", "la", "le", "les", "moi", "mon", "ma", "mes", "où",
   "par", "pour", "que", "quel", "quelle", "quels", "quelles", "qui", "quoi",
   "son", "sa", "ses", "sur", "une", "un", "utilise", "comment", "pourquoi",
-  "peux", "peut", "tu", "vous", "est-ce", "c'est", "y", "a",
+  "peux", "peut", "tu", "vous", "est-ce", "c'est", "y", "a", "does", "stand",
+  "mean", "means", "tell", "show", "for", "the", "and", "what", "is", "are",
+  "this", "that", "how", "why", "when", "which", "where", "with", "from",
+  "have", "has", "can", "could", "would", "should", "do", "did",
 ]);
 
 function normalizeText(text: string): string {
@@ -83,8 +104,9 @@ function findLessonAnswer(course: CourseData, question: string) {
     .map((section) => {
       const content = section.content.join("\n\n");
       const searchableText = normalizeText(`${section.heading} ${content}`);
+      const sectionTerms = new Set(searchableText.match(/[a-z0-9]+/g) ?? []);
       const score = uniqueTerms.reduce(
-        (total, term) => total + (searchableText.includes(term) ? 1 : 0),
+        (total, term) => total + (sectionTerms.has(term) ? 1 : 0),
         0
       );
       return { ...section, content, score };
@@ -103,6 +125,7 @@ function findLessonAnswer(course: CourseData, question: string) {
 
 export default function SubjectTutor({ course }: SubjectTutorProps) {
   const [question, setQuestion] = useState("");
+  const courseSuggestions = subjectSuggestions[course.subjectId] ?? suggestions;
   const [messages, setMessages] = useState<TutorMessage[]>([
     {
       role: "assistant",
@@ -211,7 +234,7 @@ export default function SubjectTutor({ course }: SubjectTutorProps) {
 
         {messages.length === 1 && (
           <div className="flex flex-wrap gap-2" aria-label="Questions suggérées">
-            {suggestions.map((suggestion) => (
+            {courseSuggestions.map((suggestion) => (
               <button
                 key={suggestion}
                 type="button"

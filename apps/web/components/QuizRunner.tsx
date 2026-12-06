@@ -159,7 +159,7 @@ export default function QuizRunner({ quiz }: QuizRunnerProps) {
     const percentage = Math.round((score / total) * 100);
     let message = "Bien joué ! Continuez vos efforts pour viser le sans-faute !";
     if (percentage === 100) {
-      message = "Score parfait ! Vous maîtrisez parfaitement les graphes orientés et non orientés !";
+      message = "Score parfait ! Vous maîtrisez parfaitement le contenu de ce cours !";
     } else if (percentage >= 70) {
       message = "Très bon score ! Vous avez assimilé la majorité des concepts de ce cours.";
     }
@@ -189,7 +189,7 @@ export default function QuizRunner({ quiz }: QuizRunnerProps) {
           {/* Score Display with animated count-up */}
           <div className="my-8 p-8 rounded-2xl bg-gradient-to-b from-green-50/80 to-emerald-50/40 border-2 border-green-200">
             <div className="text-base sm:text-lg font-bold text-emerald-800 uppercase tracking-wider mb-1">
-              Your score
+              Votre score
             </div>
             <div className="result-score text-5xl sm:text-6xl font-black text-success tracking-tight">
               {displayedScore} / {total}
@@ -210,7 +210,7 @@ export default function QuizRunner({ quiz }: QuizRunnerProps) {
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl bg-primary hover:bg-indigo-700 text-white font-bold text-base shadow-soft transition-all duration-200 active:scale-95"
             >
               <RotateCcw className="w-5 h-5" />
-              <span>Retry quiz</span>
+              <span>Recommencer le quiz</span>
             </button>
 
             <Link
@@ -218,7 +218,7 @@ export default function QuizRunner({ quiz }: QuizRunnerProps) {
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl bg-slate-100 hover:bg-slate-200 text-text font-bold text-base border border-slate-200 transition-all duration-200"
             >
               <BookOpen className="w-5 h-5 text-muted" />
-              <span>Back to subjects</span>
+              <span>Retour aux matières</span>
             </Link>
           </div>
         </div>
@@ -238,7 +238,7 @@ export default function QuizRunner({ quiz }: QuizRunnerProps) {
       <div className="mb-8">
         <div className="flex items-center justify-between text-base font-bold text-muted mb-3">
           <span className="quiz-progress-text text-primary">
-            Question {currentIndex + 1} of {total}
+            Question {currentIndex + 1} sur {total}
           </span>
           <span className="text-slate-500 font-semibold">{quiz.topic}</span>
         </div>
@@ -342,7 +342,7 @@ export default function QuizRunner({ quiz }: QuizRunnerProps) {
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 py-3.5 px-7 rounded-xl bg-primary hover:bg-indigo-700 text-white font-bold text-base shadow-soft transition-all duration-200 active:scale-95"
             >
               <span>
-                {currentIndex < total - 1 ? "Next" : "Voir le score"}
+                {currentIndex < total - 1 ? "Suivante" : "Voir le score"}
               </span>
               <ArrowRight className="w-5 h-5" />
             </button>
