@@ -22,8 +22,32 @@ import {
 } from "lucide-react";
 
 function getYouTubeEmbedUrl(url: string): string | null {
-  const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
-  return match ? `https://www.youtube.com/embed/${match[1]}?rel=0&modestbranding=1` : null;
+  try {
+    const parsedUrl = new URL(url);
+    const hostname = parsedUrl.hostname.toLowerCase();
+    const isYouTube = hostname === "youtube.com" || hostname.endsWith(".youtube.com");
+    const isShortUrl = hostname === "youtu.be";
+
+    if (!isYouTube && !isShortUrl) return null;
+
+    const videoId = isShortUrl
+      ? parsedUrl.pathname.slice(1)
+      : parsedUrl.searchParams.get("v");
+    if (videoId && /^[\w-]+$/.test(videoId)) {
+      return `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`;
+    }
+
+    const playlistId = parsedUrl.searchParams.get("list");
+    if (isYouTube && parsedUrl.pathname === "/playlist" && playlistId) {
+      return `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(
+        playlistId
+      )}&rel=0&modestbranding=1`;
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
 }
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -270,7 +294,7 @@ export default function CourseViewer({ course }: CourseViewerProps) {
               style={{ aspectRatio: "16/9" }}>
               <iframe
                 src={getYouTubeEmbedUrl(course.video.url)!}
-                title="Vidéo explicative du cours"
+                title={`Vidéo explicative : ${course.heading}`}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
                 className="absolute inset-0 w-full h-full"
