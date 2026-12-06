@@ -84,6 +84,7 @@ export interface CourseData {
   subjectId: string;
   heading: string;
   paragraphs: string[];
+  summaryPoints: string[];
   image: {
     url: string;
     caption: string;
@@ -137,10 +138,37 @@ export function getCourseData(subjectId: string): CourseData | null {
   // Remaining content starts after line 1
   const remainingText = lines.slice(1).join("\n").trim();
   // Split on blank lines
-  const paragraphs = remainingText
+  const allParagraphs = remainingText
     .split(/\r?\n\s*\r?\n/)
     .map((p) => p.trim())
     .filter((p) => p.length > 0);
+
+  const summaryHeadingIndex = allParagraphs.findIndex((paragraph) =>
+    /^#{1,6}\s*(?:\d+[.)]?\s*)?(?:résumé|summary|à retenir)(?:\s|$)/i.test(paragraph)
+  );
+  const summaryParagraphs: string[] = [];
+
+  if (summaryHeadingIndex >= 0) {
+    for (let index = summaryHeadingIndex + 1; index < allParagraphs.length; index += 1) {
+      const paragraph = allParagraphs[index];
+      if (/^#{1,6}\s/.test(paragraph)) break;
+      summaryParagraphs.push(paragraph);
+    }
+  }
+
+  const summaryPoints = summaryParagraphs
+    .flatMap((paragraph) => paragraph.split(/\r?\n/))
+    .map((line) => line.replace(/^\s*[-*•]\s*/, "").replace(/\*\*/g, "").trim())
+    .filter(Boolean);
+  const summaryParagraphIndexes = new Set<number>();
+  if (summaryHeadingIndex >= 0) {
+    summaryParagraphIndexes.add(summaryHeadingIndex);
+    for (let index = summaryHeadingIndex + 1; index < allParagraphs.length; index += 1) {
+      if (/^#{1,6}\s/.test(allParagraphs[index])) break;
+      summaryParagraphIndexes.add(index);
+    }
+  }
+  const paragraphs = allParagraphs.filter((_, index) => !summaryParagraphIndexes.has(index));
 
   // Check for image
   let imageInfo: CourseData["image"] = null;
@@ -181,6 +209,7 @@ export function getCourseData(subjectId: string): CourseData | null {
     subjectId,
     heading,
     paragraphs,
+    summaryPoints,
     image: imageInfo,
     video: videoInfo,
   };
