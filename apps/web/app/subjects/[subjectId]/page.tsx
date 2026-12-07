@@ -9,6 +9,12 @@ interface SubjectPageProps {
   };
 }
 
+export function generateStaticParams() {
+  return SUBJECTS.filter((subject) => subject.active && subject.id !== "math").map(
+    (subject) => ({ subjectId: subject.id })
+  );
+}
+
 export default function SubjectPage({ params }: SubjectPageProps) {
   const subject = SUBJECTS.find(
     (item) => item.id === params.subjectId && item.active
